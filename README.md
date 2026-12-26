@@ -19,6 +19,8 @@ T420 Core brings a graphical UEFI setup and ThinkPad-oriented firmware changes t
 
 ![UEFI and legacy boot paths](docs/assets/boot-flow.svg)
 
+[Changes from upstream coreboot](docs/changes.md)
+
 ## Project status
 
 The firmware has been built and the ACPI methods were tested with ACPICA. Physical hotkeys, audio state, suspend, charging, legacy video and Windows driver behavior still depend on the machine and require hardware testing. The i7-3632QM needs particular attention to cooling and power limits. ThinkFlash and firmware recovery should be treated as experimental.
