@@ -455,7 +455,12 @@ Device (BAT1)
 		if (B1PR) {
 			Return (0x1f)
 		} else {
+#ifdef H8_HIDE_ABSENT_SECOND_BATTERY
+			/* Match the T420 vendor BIOS when no slice battery is attached. */
+			Return (Zero)
+#else
 			Return (0x0f)
+#endif
 		}
 	}
 }

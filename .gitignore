@@ -49,3 +49,7 @@ tarballs/
 *~
 *.kate-swp
 *.kdev4
+
+# Local firmware inputs
+/site-local/t420/vgabios.bin
+/payloads/external/edk2/CSMWrapX64.efi

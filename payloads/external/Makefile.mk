@@ -179,11 +179,12 @@ EDK2_BOOTSPLASH_SRC := $(top)/$(EDK2_BOOTSPLASH_SRC)
 endif
 $(obj)/efi_logo.bmp: $(EDK2_BOOTSPLASH_SRC)
 	printf "    CONVERT    $(subst $(obj)/,,$(@))\n"
-	convert -background None $< BMP3:$@
+	$(if $(filter %.bmp,$<),cp $< $@,convert -background None $< BMP3:$@)
 
 cbfs-files-y += efi/logo.bmp
 efi/logo.bmp-file := $(obj)/efi_logo.bmp
 efi/logo.bmp-type := raw
+efi/logo.bmp-compression := LZMA
 endif
 ifeq ($(CONFIG_EDK2_ENABLE_IPXE),y)
 cbfs-files-y += efi/ipxe.efi
@@ -291,7 +292,8 @@ EDK2_PAYLOAD_ARGS = \
 	CONFIG_EDK2_IPXE_OPTION_NAME=$(CONFIG_EDK2_IPXE_OPTION_NAME) \
 	CONFIG_EDK2_USE_LVGL_RENDERER=$(CONFIG_EDK2_USE_LVGL_RENDERER)
 
-$(obj)/UEFIPAYLOAD.fd: $(DOTCONFIG) $(IPXE_EFI)
+$(obj)/UEFIPAYLOAD.fd: $(DOTCONFIG) $(IPXE_EFI) payloads/external/edk2/t420-boot-hint.py payloads/external/edk2/edk2-embed-legacy.py payloads/external/edk2/CSMWrapX64.efi payloads/external/edk2/thinkpad-uefi-theme.py \
+  payloads/external/edk2/edk2-register-ezflash.py payloads/external/edk2/edk2-t420-uefi-mute.py payloads/external/edk2/ezflash/T420EzFlash.c payloads/external/edk2/ezflash/T420EzFlash.inf
 	$(MAKE) -C payloads/external/edk2 UefiPayloadPkg \
 		EDK2_UEFIPAYLOAD_OUT="$(abspath $@)" \
 		$(EDK2_PAYLOAD_ARGS)

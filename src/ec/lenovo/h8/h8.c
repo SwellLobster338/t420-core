@@ -417,8 +417,15 @@ static void h8_enable(struct device *dev)
 	h8_usb_power_enable(1);
 
 	unsigned int volume = get_uint_option("volume", ~0);
-	if (volume <= 0xff && !acpi_is_wakeup_s3())
+	if (volume <= 0xff && !acpi_is_wakeup_s3()) {
+		/* Do not clear the T420 hardware mute gate on a warm reboot.
+		 * The OS can retain its speaker mute state across boots.
+		 */
+		if (CONFIG(BOARD_LENOVO_T420))
+			volume = (volume & ~H8_VOLUME_CONTROL_MUTE) |
+				 (ec_read(H8_VOLUME_CONTROL) & H8_VOLUME_CONTROL_MUTE);
 		ec_write(H8_VOLUME_CONTROL, volume);
+	}
 
 	val = (CONFIG(H8_SUPPORT_BT_ON_WIFI) || h8_has_bdc()) &&
 		h8_bluetooth_nv_enable();

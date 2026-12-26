@@ -66,6 +66,13 @@ Device(EC)
 	/* Called on OperationRegion driver changes */
 	Method (_REG, 2, NotSerialized)
 	{
+#ifdef T420_SOFTWARE_MUTE
+		/* Select software mute only after the EC region is connected. */
+		If ((Arg0 == 0x03) && (Arg1 == One))
+		{
+			SAUM (0x02)
+		}
+#endif
 		/* Wait for ERAM driver loaded */
 		if (Arg1 == 1) {
 			/* Fill HKEY defaults on first boot */
@@ -135,24 +142,42 @@ Device(EC)
 	/* Sleep Button pressed */
 	Method(_Q13, 0, NotSerialized)
 	{
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		If (^HKEY.DHKB && ^HKEY.DHKC) {
+			^HKEY.RHK (0x04)
+			Return
+		}
+#endif
 		Notify(^SLPB, 0x80)
 	}
 
 	/* Brightness up GPE */
 	Method(_Q14, 0, NotSerialized)
 	{
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		^HKEY.RHK (0x10)
+#endif
 		BRIGHTNESS_UP()
 	}
 
 	/* Brightness down GPE */
 	Method(_Q15, 0, NotSerialized)
 	{
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		^HKEY.RHK (0x11)
+#endif
 		BRIGHTNESS_DOWN()
 	}
 
 	/* Next display GPE */
 	Method(_Q16, 0, NotSerialized)
 	{
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		If (^HKEY.DHKB && ^HKEY.DHKC && ^HKEY.MHKK (0x40)) {
+			^HKEY.RHK (0x07)
+			Return
+		}
+#endif
 		Notify (\_SB.PCI0.GFX0, 0x82)
 	}
 

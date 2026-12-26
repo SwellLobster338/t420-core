@@ -263,6 +263,7 @@ logo: $(EDK2_PATH)
 ifneq ($(CONFIG_EDK2_CBFS_ASSETS),y)
 	case "$(CONFIG_EDK2_BOOTSPLASH_FILE)" in \
 		"") ;; \
+		*.bmp) cp "$(top)/$(CONFIG_EDK2_BOOTSPLASH_FILE)" "$(EDK2_PATH)/MdeModulePkg/Logo/Logo.bmp";; \
 		/*) convert -background None $(CONFIG_EDK2_BOOTSPLASH_FILE) \
 			BMP3:$(EDK2_PATH)/MdeModulePkg/Logo/Logo.bmp;; \
 		*) convert -background None $(top)/$(CONFIG_EDK2_BOOTSPLASH_FILE) \
@@ -342,6 +343,12 @@ print:
 		-e 's/t /Toolchain:      /'
 
 prep: $(EDK2_PATH) $(EDK2_PLATFORMS_PATH) checktools logo ipxe_rom
+	python3 $(CURDIR)/t420-boot-hint.py "$(EDK2_PATH)"
+	python3 $(CURDIR)/edk2-embed-legacy.py "$(EDK2_PATH)" "$(CURDIR)/CSMWrapX64.efi"
+	python3 $(CURDIR)/thinkpad-uefi-theme.py "$(EDK2_PATH)"
+	python3 $(CURDIR)/thinkpad-ui-polish.py "$(EDK2_PATH)"
+	python3 $(CURDIR)/edk2-register-ezflash.py "$(EDK2_PATH)" "$(CURDIR)/ezflash"
+	python3 $(CURDIR)/edk2-t420-uefi-mute.py "$(EDK2_PATH)" "$(CURDIR)/../../../.config"
 	cd $(WORKSPACE); \
 		source $(EDK2_PATH)/edksetup.sh; \
 		unset CC; $(MAKE) -C $(EDK2_PATH)/BaseTools 2>&1; \

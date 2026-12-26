@@ -30,6 +30,11 @@ Device (HKEY)
 	/* Hotkey control state, read by thinkpad_acpi hotkey_status_get(). */
 	Name (DHKC, 0)
 
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+	/* Match the vendor MHKM synchronization and leave no return value. */
+	Mutex (XDHK, 0)
+#endif
+
 	Method (_STA, 0, NotSerialized)
 	{
 		Return (0x0F)
@@ -55,7 +60,14 @@ Device (HKEY)
 	/* Report legacy HKEY event. */
 	Method (RHK, 1, NotSerialized) {
 		Local0 = 1 << (Arg0 - 1)
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		If (!DHKB || !DHKC) {
+			Return
+		}
+		If ((EMSK & Local0) || (Arg0 == 3) || (Arg0 == 4) || (Arg0 == 12)) {
+#else
 		If (EMSK & Local0) {
+#endif
 			BTN = 0x1000 + Arg0
 			Notify (HKEY, 0x80)
 		}
@@ -63,6 +75,12 @@ Device (HKEY)
 
 	/* Report extended HKEY event. */
 	Method (RHKX, 1, NotSerialized) {
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		/* Match the vendor event gate when the hotkey interface is disabled. */
+		If (!DHKB || !DHKC) {
+			Return
+		}
+#endif
 		If (EN) {
 			BTN = Arg0
 			Notify (HKEY, 0x80)
@@ -100,7 +118,12 @@ Device (HKEY)
 
 	/* Enable/disable event.  */
 	Method (MHKM, 2, NotSerialized) {
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		Acquire (XDHK, 0xFFFF)
+		If ((Arg0 >= 1) && (Arg0 <= 27)) {
+#else
 		If (Arg0 <= 0x20) {
+#endif
 			Local0 = 1 << (Arg0 - 1)
 			If (Arg1)
 			{
@@ -115,6 +138,9 @@ Device (HKEY)
 				EMSK = DHKN
 			}
 		}
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		Release (XDHK)
+#endif
 	}
 
 	/* Mask hotkey all. */
@@ -132,12 +158,32 @@ Device (HKEY)
 	/* Mute audio */
 	Method (SSMS, 1, NotSerialized)
 	{
+#ifdef EC_LENOVO_H8_EXTENDED_HKEY
+		ALMT = Arg0 & One
+		Return (Zero)
+#else
 		ALMT = Arg0
+#endif
 	}
 
 	/* Control mute microphone LED */
 	Method (MMTS, 1, NotSerialized)
 	{
+#ifdef T420_VENDOR_MIC_HKEY
+		/* Vendor states are 2 = on, 3 = blink, all others = off. */
+		If (Arg0 == 0x02)
+		{
+			TLED (0x8E)
+		}
+		ElseIf (Arg0 == 0x03)
+		{
+			TLED (0xCE)
+		}
+		Else
+		{
+			TLED (0x0E)
+		}
+#else
 		If (Arg0)
 		{
 			TLED(0x8E)
@@ -146,6 +192,7 @@ Device (HKEY)
 		{
 			TLED(0x0E)
 		}
+#endif
 	}
 
 	/* Version */
