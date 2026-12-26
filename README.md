@@ -6,8 +6,6 @@
 
 ![Project boot splash](docs/assets/boot-splash.png)
 
-![T420 Core project overview](docs/assets/overview.svg)
-
 T420 Core brings a graphical UEFI setup and ThinkPad-oriented firmware changes to the T420. It is an independent coreboot-based project and is not affiliated with Lenovo.
 
 ## What is included

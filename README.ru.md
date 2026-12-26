@@ -6,8 +6,6 @@
 
 ![Загрузочная заставка проекта](docs/assets/boot-splash.png)
 
-![Обзор проекта T420 Core](docs/assets/overview.svg)
-
 T420 Core добавляет графический интерфейс UEFI и изменения прошивки для ThinkPad T420. Это независимый проект на базе coreboot, не связанный с Lenovo.
 
 ## Возможности
