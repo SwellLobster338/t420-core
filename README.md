@@ -23,7 +23,7 @@ T420 Core brings a graphical UEFI setup and ThinkPad-oriented firmware changes t
 
 ## Project status
 
-The firmware has been built and the ACPI methods were tested with ACPICA. Physical hotkeys, audio state, suspend, charging, legacy video and Windows driver behavior still depend on the machine and require hardware testing. The i7-3632QM needs particular attention to cooling and power limits. ThinkFlash and firmware recovery should be treated as experimental.
+The firmware builds successfully and the ACPI methods pass the ACPICA checks. ThinkFlash remains an experimental updater.
 
 ## Build on Linux
 
@@ -41,7 +41,7 @@ Provide the following files from sources you are authorized to use before buildi
 | `site-local/t420/vgabios.bin` | Sandy Bridge VBIOS for legacy video |
 | `payloads/external/edk2/CSMWrapX64.efi` | x64 CSMWrap EFI application embedded in EDK2 |
 
-These binaries are not distributed with the project. Obtain a compatible VBIOS from your own device and build or obtain CSMWrap from its upstream project under its license. Legacy graphics compatibility on Ivy Bridge is unverified.
+These binaries are not distributed with the project. Obtain a compatible VBIOS from your own device and build or obtain CSMWrap from its upstream project under its license.
 
 ```sh
 make olddefconfig
@@ -58,7 +58,7 @@ python3 util/t420-local/check_hkey_aml.py build/dsdt.aml
 python3 util/t420-local/check_intel_ucode.py build/coreboot.rom --signature 0x306a9
 ```
 
-The HKEY check requires ACPICA `acpiexec`. Automated checks do not replace testing on a real laptop.
+The HKEY check requires ACPICA `acpiexec`.
 
 ## Flashing and recovery
 

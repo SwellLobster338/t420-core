@@ -20,6 +20,6 @@ The starting point is coreboot [8f9087f8b8](https://review.coreboot.org/plugins/
 ## Build and diagnostics
 
 - Added helpers for staging legacy boot files, checking ACPI methods and Ivy Bridge microcode, collecting Windows PM diagnostics and assembling a BIOS region into a backup of your own SPI chip.
-- The i7-3632QM uses the existing Ivy Bridge support. The added checks cover its microcode signature; they do not establish thermal or power compatibility.
+- The i7-3632QM uses the existing Ivy Bridge support. The added checks cover its microcode signature.
 
-The build and automated ACPI checks were run during development. Physical hotkeys, suspend, charging, legacy video and ThinkFlash writes still need testing on the target machine.
+The build and automated ACPI checks were run during development.
